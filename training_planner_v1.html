@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>15天小周期训练计划生成器 - 原型V2</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: #f5f5f5;
+      color: #222;
+    }
+
+    header {
+      background: #1e88e5;
+      color: #fff;
+      padding: 16px 24px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 20px;
+    }
+
+    header p {
+      margin: 4px 0 0;
+      font-size: 13px;
+      opacity: 0.9;
+    }
+
+    main {
+      max-width: 1080px;
+      margin: 16px auto 32px;
+      padding: 0 16px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      padding: 16px 20px;
+      margin-bottom: 16px;
+    }
+
+    h2 {
+      font-size: 18px;
+      margin-top: 0;
+      margin-bottom: 8px;
+    }
+
+    h3 {
+      font-size: 16px;
+      margin-top: 16px;
+      margin-bottom: 6px;
+    }
+
+    .step-indicator {
+      font-size: 13px;
+      margin-bottom: 8px;
+      color: #666;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      margin: 8px 0 4px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 13px;
+      box-sizing: border-box;
+    }
+
+    textarea {
+      min-height: 60px;
+      resize: vertical;
+    }
+
+    .row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .col-2 {
+      flex: 1 1 220px;
+    }
+
+    .col-3 {
+      flex: 1 1 160px;
+    }
+
+    .btn-row {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    button {
+      border-radius: 999px;
+      border: none;
+      padding: 6px 14px;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    button.primary {
+      background: #1e88e5;
+      color: #fff;
+    }
+
+    button.secondary {
+      background: #e0e0e0;
+      color: #333;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin-top: 8px;
+    }
+
+    th, td {
+      border: 1px solid #ddd;
+      padding: 6px 8px;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f0f3f7;
+    }
+
+    .pill {
+      display: inline-block;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #e3f2fd;
+      color: #1e88e5;
+      margin-right: 4px;
+    }
+
+    .pill.muted {
+      background: #eee;
+      color: #555;
+    }
+
+    .pill.danger {
+      background: #ffebee;
+      color: #c62828;
+    }
+
+    .pill.success {
+      background: #e8f5e9;
+      color: #2e7d32;
+    }
+
+    .badge {
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: #eee;
+      margin-left: 4px;
+      color: #555;
+    }
+
+    .plan-day-card {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #e0e0e0;
+      margin-bottom: 8px;
+      background: #fafafa;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .plan-day-card:hover {
+      background: #f3f7ff;
+      border-color: #1e88e5;
+    }
+
+    .small {
+      font-size: 12px;
+      color: #666;
+    }
+
+    .section-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .feedback-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .feedback-row input,
+    .feedback-row select {
+      width: auto;
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 4px;
+    }
+
+    .tag-btn {
+      font-size: 12px;
+      border-radius: 999px;
+      border: 1px solid #ccc;
+      background: #fff;
+      padding: 2px 8px;
+      cursor: pointer;
+    }
+
+    .tag-btn.selected {
+      background: #1e88e5;
+      color: #fff;
+      border-color: #1e88e5;
+    }
+
+    .notice {
+      font-size: 12px;
+      color: #777;
+      margin-top: 4px;
+    }
+
+    .divider {
+      height: 1px;
+      background: #e0e0e0;
+      margin: 8px 0;
+    }
+
+    @media (max-width: 720px) {
+      header h1 {
+        font-size: 18px;
+      }
+      .card {
+        padding: 12px 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>15天小周期训练计划生成器（HTML 原型 V2）</h1>
+    <p>基于基础信息 + 完整测试数据 + 长期目标，生成个性化 15 天训练处方，并附动作要点与目的说明。</p>
+  </header>
+
+  <main>
+    <!-- 步骤 1：基础信息 + 长期目标 + 测试数据 + 训练条件 -->
+    <section id="step-1" class="card">
+      <div class="section-title">
+        <div>
+          <div class="step-indicator">步骤 1 / 3</div>
+          <h2>信息收集（基础信息 + 测试数据 + 长期目标）</h2>
+        </div>
+      </div>
+
+      <h3>1.1 基础信息与安全</h3>
+      <div class="row">
+        <div class="col-2">
+          <label>姓名 / 昵称</label>
+          <input type="text" id="name" placeholder="例如：小李 / Cheng Ziheng" />
+        </div>
+        <div class="col-2">
+          <label>性别</label>
+          <select id="gender">
+            <option value="">请选择</option>
+            <option value="male">男</option>
+            <option value="female">女</option>
+          </select>
+        </div>
+        <div class="col-3">
+          <label>年龄（岁）</label>
+          <input type="number" id="age" min="10" max="80" />
+        </div>
+        <div class="col-3">
+          <label>身高（cm）</label>
+          <input type="number" id="height" min="120" max="220" />
+        </div>
+        <div class="col-3">
+          <label>体重（kg）</label>
+          <input type="number" id="weight" min="30" max="200" />
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-2">
+          <label>训练经验</label>
+          <select id="experience">
+            <option value="">请选择</option>
+            <option value="beginner">初学者</option>
+            <option value="intermediate">有一定训练基础</option>
+            <option value="advanced">系统训练 ≥ 2 年</option>
+          </select>
+        </div>
+        <div class="col-2">
+          <label>是否存在重要伤病或慢性疾病？</label>
+          <select id="injury">
+            <option value="">请选择</option>
+            <option value="none">无明显伤病</option>
+            <option value="mild">有轻度不适（可训练）</option>
+            <option value="serious">有较严重伤病（需谨慎）</option>
+          </select>
+        </div>
+      </div>
+
+      <h3>1.2 完整测试数据（依据你的测试表）</h3>
+
+      <!-- 1.2.1 基础信息指标 -->
+      <h4>1.2.1 基础指标</h4>
+      <div class="row">
+        <div class="col-3">
+          <label>静息心率（bpm）</label>
+          <input type="number" id="test-rest-hr" />
+        </div>
+        <div class="col-3">
+          <label>血压 收缩压（mmHg）</label>
+          <input type="number" id="test-bp-sys" />
+        </div>
+        <div class="col-3">
+          <label>血压 舒张压（mmHg）</label>
+          <input type="number" id="test-bp-dia" />
+        </div>
+      </div>
+
+      <!-- 1.2.2 功能与稳定 -->
+      <h4>1.2.2 功能与稳定</h4>
+      <div class="row">
+        <div class="col-3">
+          <label>深蹲质量（0–3 分）</label>
+          <input type="number" id="test-squat-quality" min="0" max="3" />
+        </div>
+        <div class="col-3">
+          <label>髋铰链控制</label>
+          <select id="test-hip-hinge">
+            <option value="">请选择</option>
+            <option value="pass">合格</option>
+            <option value="fail">不合格</option>
+          </select>
+        </div>
+        <div class="col-3">
+          <label>踝背屈（cm）</label>
+          <input type="number" id="test-ankle-df" step="0.1" />
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-3">
+          <label>主动直腿抬高角度（°）</label>
+          <input type="number" id="test-slr-angle" />
+        </div>
+        <div class="col-3">
+          <label>主动直腿抬高左右差（°）</label>
+          <input type="number" id="test-slr-asym" />
+        </div>
+        <div class="col-3">
+          <label>肩活动度</label>
+          <select id="test-shoulder-mobility">
+            <option value="">请选择</option>
+            <option value="normal">合格 / 正常</option>
+            <option value="limited">受限</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-3">
+          <label>单腿平衡（睁眼）左（s）</label>
+          <input type="number" id="test-singlebalance-open-left" step="0.1" />
+        </div>
+        <div class="col-3">
+          <label>单腿平衡（睁眼）右（s）</label>
+          <input type="number" id="test-singlebalance-open-right" step="0.1" />
+        </div>
+        <div class="col-3">
+          <label>单腿平衡（闭眼）左（s）</label>
+          <input type="number" id="test-singlebalance-closed-left" step="0.1" />
+        </div>
+        <div class="col-3">
+          <label>单腿平衡（闭眼）右（s）</label>
+          <input type="number" id="test-singlebalance-closed-right" step="0.1" />
+        </div>
+      </div>
+
+      <!-- 1.2.3 爆发力 -->
+      <h4>1.2.3 爆发力</h4>
+      <div class="row">
+        <div class="col-3">
+          <label>垂直纵跳（cm）</label>
+          <input type="number" id="test-vertjump" />
+        </div>
+        <div class="col-3">
+          <label>立定跳远（cm）</label>
+          <input type="number" id="test-longjump" />
+        </div>
+      </div>
+
+      <!-- 1.2.4 线性速度 -->
+      <h4>1.2.4 线性速度</h4>
+      <div class="row">
+        <div class="col-3">
+          <label>10 m 冲刺（s）</label>
+          <input type="number" id="test-10m" step="0.01" />
+        </div>
+        <div class="col-3">
+          <label>20 m 冲刺（s）</label>
+          <input type="number" id="test-20m" step="0.01" />
+        </div>
+        <div class="col-3">
+          <label>30 m / flying 20 m（s）</label>
+          <input type="number" id="test-30m" step="0.01" />
+        </div>
+      </div>
+
+      <!-- 1.2.5 变向能力 -->
+      <h4>1.2.5 变向能力</h4>
+      <div class="row">
+        <div class="col-3">
+          <label>505 左（s）</label>
+          <input type="number" id="test-505-left" step="0.01" />
+        </div>
+        <div class="col-3">
+          <label>505 右（s）</label>
+          <input type="number" id="test-505-right" step="0.01" />
+        </div>
+        <div class="col-3">
+          <label>5-10-5 / T-test（s）</label>
+          <input type="number" id="test-agility-5105" step="0.01" />
+        </div>
+      </div>
+
+      <!-- 1.2.6 最大力量 -->
+      <h4>1.2.6 最大力量</h4>
+      <div class="row">
+        <div class="col-3">
+          <label>深蹲 3–5RM（kg）</label>
+          <input type="number" id="test-squat-3rm" />
+        </div>
+        <div class="col-3">
+          <label>深蹲估算 1RM / 体重（倍）</label>
+          <input type="number" id="test-squat-rel1rm" step="0.01" />
+        </div>
+        <div class="col-3">
+          <label>卧推 3–5RM（kg）</label>
+          <input type="number" id="test-bench-3rm" />
+        </div>
+        <div class="col-3">
+          <label>卧推估算 1RM / 体重（倍）</label>
+          <input type="number" id="test-bench-rel1rm" step="0.01" />
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-3">
+          <label>硬拉 / 陷阱杆硬拉 3–5RM（kg）</label>
+          <input type="number" id="test-deadlift-3rm" />
+        </div>
+        <div class="col-3">
+          <label>硬拉估算 1RM / 体重（倍）</label>
+          <input type="number" id="test-deadlift-rel1rm" step="0.01" />
+        </div>
+      </div>
+
+      <!-- 1.2.7 耐力 -->
+      <h4>1.2.7 耐力</h4>
+      <div class="row">
+        <div class="col-3">
+          <label>Yo-Yo IR1 总距离（m）</label>
+          <input type="number" id="test-yoyo-distance" />
+        </div>
+        <div class="col-3">
+          <label>Yo-Yo IR1 峰值 HR（bpm）</label>
+          <input type="number" id="test-yoyo-hr-peak" />
+        </div>
+        <div class="col-3">
+          <label>Yo-Yo IR1 1 分钟恢复 HR（bpm）</label>
+          <input type="number" id="test-yoyo-hr-1min" />
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-3">
+          <label>替代耐力测试（如 12 分钟跑距离，m）</label>
+          <input type="number" id="test-endurance-alt" />
+        </div>
+      </div>
+
+      <!-- 1.2.8 核心与支撑 -->
+      <h4>1.2.8 核心与支撑</h4>
+      <div class="row">
+        <div class="col-3">
+          <label>前支撑（s）</label>
+          <input type="number" id="test-plank" />
+        </div>
+        <div class="col-3">
+          <label>左侧支撑（s）</label>
+          <input type="number" id="test-sideplank-left" />
+        </div>
+        <div class="col-3">
+          <label>右侧支撑（s）</label>
+          <input type="number" id="test-sideplank-right" />
+        </div>
+        <div class="col-3">
+          <label>俯卧撑（次）</label>
+          <input type="number" id="test-pushup" />
+        </div>
+      </div>
+
+      <div class="notice">
+        提示：可根据测试实际情况部分留空，GPT 在生成计划时可根据已填项目进行判断和训练开方。
+      </div>
+
+      <h3>1.3 训练环境与条件</h3>
+      <div class="row">
+        <div class="col-3">
+          <label>训练场地</label>
+          <select id="env-place">
+            <option value="">请选择</option>
+            <option value="home">家庭环境</option>
+            <option value="track">学校/操场</option>
+            <option value="gym">力量房/健身房</option>
+            <option value="mixed">综合环境</option>
+          </select>
+        </div>
+        <div class="col-3">
+          <label>可用器材（大致情况）</label>
+          <select id="env-equipment">
+            <option value="">请选择</option>
+            <option value="bodyweight">主要为徒手</option>
+            <option value="light">弹力带/哑铃/壶铃等轻器械</option>
+            <option value="full">有杠铃、深蹲架等完整力量器械</option>
+          </select>
+        </div>
+        <div class="col-3">
+          <label>每周可训练天数</label>
+          <select id="env-days">
+            <option value="">请选择</option>
+            <option value="3">每周 3 天</option>
+            <option value="4">每周 4 天</option>
+            <option value="5">每周 5 天</option>
+            <option value="6">每周 6 天</option>
+          </select>
+        </div>
+        <div class="col-3">
+          <label>单次可训练时长（分钟）</label>
+          <select id="env-duration">
+            <option value="">请选择</option>
+            <option value="60">约 60 分钟</option>
+            <option value="75">约 75 分钟</option>
+            <option value="90">约 90 分钟</option>
+          </select>
+        </div>
+      </div>
+
+      <h3>1.4 长期（大周期）训练目标</h3>
+      <div class="row">
+        <div class="col-3">
+          <label>目标类型</label>
+          <select id="macro-type">
+            <option value="">请选择</option>
+            <option value="exam">体育考试 / 选拔测试</option>
+            <option value="performance">专项表现提升（速度/耐力/弹跳等）</option>
+            <option value="health">健康与体能改善</option>
+          </select>
+        </div>
+        <div class="col-3">
+          <label>目标时间范围</label>
+          <select id="macro-time">
+            <option value="">请选择</option>
+            <option value="3">约 3 个月</option>
+            <option value="6">约 6 个月</option>
+            <option value="12">约 12 个月</option>
+          </select>
+        </div>
+      </div>
+      <label>长期目标描述（可简单写，例如：一年后体育中考，提升800m和立定跳远）</label>
+      <textarea id="macro-desc"></textarea>
+
+      <div class="btn-row">
+        <button class="primary" onclick="goToStep(2)">下一步：设置本次15天小周期目标</button>
+      </div>
+    </section>
+
+    <!-- 步骤 2：小周期目标配置 -->
+    <section id="step-2" class="card hidden">
+      <div class="section-title">
+        <div>
+          <div class="step-indicator">步骤 2 / 3</div>
+          <h2>本次 15 天小周期训练目标配置</h2>
+        </div>
+      </div>
+
+      <h3>2.1 本次小周期主目标（请选择 1–2 个方向）</h3>
+      <div class="tag-list" id="micro-main-tags">
+        <button class="tag-btn" data-value="endurance">有氧耐力 / 800m 等中长跑表现</button>
+        <button class="tag-btn" data-value="power">下肢爆发力 / 立定跳远 / 垂直弹跳</button>
+        <button class="tag-btn" data-value="speed">短跑速度 / 起跑加速能力</button>
+        <button class="tag-btn" data-value="strength">基础力量 / 肌力耐力</button>
+        <button class="tag-btn" data-value="general">综合体能 / 为后续专项做准备</button>
+        <button class="tag-btn" data-value="recovery">恢复与技术调整（负荷减量期）</button>
+      </div>
+      <div class="notice">
+        说明：本次 15 天只要明确“最想先解决”的 1–2 个问题即可，后续周期再轮换。
+      </div>
+
+      <h3>2.2 小周期整体训练风格</h3>
+      <div class="tag-list" id="micro-style-tags">
+        <button class="tag-btn" data-value="conservative">保守适应：动作学习与适应为主，强度偏低</button>
+        <button class="tag-btn" data-value="standard">标准推进：负荷与恢复相对平衡</button>
+        <button class="tag-btn" data-value="aggressive">进取挑战：在安全前提下适度“加量”</button>
+      </div>
+
+      <h3>2.3 备注（可选）</h3>
+      <textarea id="micro-notes" placeholder="例如：近期学业较忙，希望强度适中；有轻微膝不适，跳跃安排需控制等。"></textarea>
+
+      <div class="btn-row">
+        <button class="secondary" onclick="goToStep(1)">返回上一步</button>
+        <button class="primary" onclick="handleGeneratePlan()">生成 15 天训练计划</button>
+      </div>
+    </section>
+
+    <!-- 步骤 3：训练计划总览 + 当日详情 -->
+    <section id="step-3" class="card hidden">
+      <div class="section-title">
+        <div>
+          <div class="step-indicator">步骤 3 / 3</div>
+          <h2>15 天小周期训练计划</h2>
+        </div>
+        <div class="small" id="plan-summary-text"></div>
+      </div>
+
+      <div class="divider"></div>
+
+      <h3>3.1 计划总览</h3>
+      <div id="plan-days-container">
+        <!-- 动态插入 15 天卡片 -->
+      </div>
+      <div class="notice">
+        点击某一天，可查看详细训练项目、执行要点与目的说明。
+      </div>
+
+      <div class="divider"></div>
+
+      <h3>3.2 单日训练详情</h3>
+      <div id="day-detail-container">
+        <div class="small">请选择上方任意一天以查看详细训练内容。</div>
+      </div>
+
+      <div class="btn-row">
+        <button class="secondary" onclick="goToStep(2)">返回修改小周期目标</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // 全局状态对象
+    const appState = {
+      profile: {},
+      tests: {},
+      environment: {},
+      macroGoal: {},
+      microCycle: {
+        mainFocus: [],
+        style: null,
+        notes: ''
+      },
+      plan: [] // 15天训练计划数组
+    };
+
+    // 步骤导航
+    function goToStep(step) {
+      document.querySelectorAll('section[id^="step-"]').forEach(sec => {
+        sec.classList.add('hidden');
+      });
+      const target = document.getElementById(`step-${step}`);
+      if (target) target.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // 标签按钮选择逻辑
+    function initTagSelectors() {
+      const mainTagContainer = document.getElementById('micro-main-tags');
+      const styleTagContainer = document.getElementById('micro-style-tags');
+
+      mainTagContainer.addEventListener('click', (e) => {
+        if (e.target.classList.contains('tag-btn')) {
+          e.target.classList.toggle('selected');
+          const selected = mainTagContainer.querySelectorAll('.tag-btn.selected');
+          if (selected.length > 2) {
+            e.target.classList.remove('selected');
+          }
+        }
+      });
+
+      styleTagContainer.addEventListener('click', (e) => {
+        if (e.target.classList.contains('tag-btn')) {
+          styleTagContainer.querySelectorAll('.tag-btn').forEach(btn => btn.classList.remove('selected'));
+          e.target.classList.add('selected');
+        }
+      });
+    }
+
+    // 从表单收集信息（包含完整测试数据）
+    function collectStep1Data() {
+      appState.profile = {
+        name: document.getElementById('name').value.trim(),
+        gender: document.getElementById('gender').value,
+        age: parseInt(document.getElementById('age').value, 10) || null,
+        height: parseFloat(document.getElementById('height').value) || null,
+        weight: parseFloat(document.getElementById('weight').value) || null,
+        experience: document.getElementById('experience').value,
+        injury: document.getElementById('injury').value
+      };
+
+      appState.tests = {
+        // 基础指标
+        restHeartRate: parseFloat(document.getElementById('test-rest-hr').value) || null,
+        bloodPressureSys: parseFloat(document.getElementById('test-bp-sys').value) || null,
+        bloodPressureDia: parseFloat(document.getElementById('test-bp-dia').value) || null,
+
+        // 功能与稳定
+        squatQuality: parseFloat(document.getElementById('test-squat-quality').value) || null,
+        hipHingeControl: document.getElementById('test-hip-hinge').value || null,
+        ankleDorsiflexion: parseFloat(document.getElementById('test-ankle-df').value) || null,
+        slrAngle: parseFloat(document.getElementById('test-slr-angle').value) || null,
+        slrAsymmetry: parseFloat(document.getElementById('test-slr-asym').value) || null,
+        singleBalanceOpenLeft: parseFloat(document.getElementById('test-singlebalance-open-left').value) || null,
+        singleBalanceOpenRight: parseFloat(document.getElementById('test-singlebalance-open-right').value) || null,
+        singleBalanceClosedLeft: parseFloat(document.getElementById('test-singlebalance-closed-left').value) || null,
+        singleBalanceClosedRight: parseFloat(document.getElementById('test-singlebalance-closed-right').value) || null,
+        shoulderMobility: document.getElementById('test-shoulder-mobility').value || null,
+
+        // 爆发力
+        verticalJump: parseFloat(document.getElementById('test-vertjump').value) || null,
+        longJump: parseFloat(document.getElementById('test-longjump').value) || null,
+
+        // 线性速度
+        sprint10m: parseFloat(document.getElementById('test-10m').value) || null,
+        sprint20m: parseFloat(document.getElementById('test-20m').value) || null,
+        sprint30m: parseFloat(document.getElementById('test-30m').value) || null,
+
+        // 变向
+        test505Left: parseFloat(document.getElementById('test-505-left').value) || null,
+        test505Right: parseFloat(document.getElementById('test-505-right').value) || null,
+        agility5105: parseFloat(document.getElementById('test-agility-5105').value) || null,
+
+        // 最大力量
+        squat3to5RM: parseFloat(document.getElementById('test-squat-3rm').value) || null,
+        squatRel1RM: parseFloat(document.getElementById('test-squat-rel1rm').value) || null,
+        bench3to5RM: parseFloat(document.getElementById('test-bench-3rm').value) || null,
+        benchRel1RM: parseFloat(document.getElementById('test-bench-rel1rm').value) || null,
+        deadlift3to5RM: parseFloat(document.getElementById('test-deadlift-3rm').value) || null,
+        deadliftRel1RM: parseFloat(document.getElementById('test-deadlift-rel1rm').value) || null,
+
+        // 耐力
+        yoyoDistance: parseFloat(document.getElementById('test-yoyo-distance').value) || null,
+        yoyoHrPeak: parseFloat(document.getElementById('test-yoyo-hr-peak').value) || null,
+        yoyoHr1min: parseFloat(document.getElementById('test-yoyo-hr-1min').value) || null,
+        enduranceAltDistance: parseFloat(document.getElementById('test-endurance-alt').value) || null,
+
+        // 核心与支撑
+        plank: parseFloat(document.getElementById('test-plank').value) || null,
+        sidePlankLeft: parseFloat(document.getElementById('test-sideplank-left').value) || null,
+        sidePlankRight: parseFloat(document.getElementById('test-sideplank-right').value) || null,
+        pushup: parseFloat(document.getElementById('test-pushup').value) || null
+      };
+
+      appState.environment = {
+        place: document.getElementById('env-place').value,
+        equipment: document.getElementById('env-equipment').value,
+        daysPerWeek: parseInt(document.getElementById('env-days').value, 10) || null,
+        durationPerSession: parseInt(document.getElementById('env-duration').value, 10) || null
+      };
+
+      appState.macroGoal = {
+        type: document.getElementById('macro-type').value,
+        timeFrameMonths: parseInt(document.getElementById('macro-time').value, 10) || null,
+        description: document.getElementById('macro-desc').value.trim()
+      };
+    }
+
+    // 这里保留你之前的 handleGeneratePlan 逻辑（可对接 GPT API）
+    async function handleGeneratePlan() {
+      collectStep1Data();
+
+      const mainTagContainer = document.getElementById('micro-main-tags');
+      const styleTagContainer = document.getElementById('micro-style-tags');
+      const mainSelected = Array.from(mainTagContainer.querySelectorAll('.tag-btn.selected'))
+        .map(btn => btn.getAttribute('data-value'));
+      const styleSelected = styleTagContainer.querySelector('.tag-btn.selected');
+
+      appState.microCycle = {
+        mainFocus: mainSelected,
+        style: styleSelected ? styleSelected.getAttribute('data-value') : null,
+        notes: document.getElementById('micro-notes').value.trim()
+      };
+
+      if (appState.microCycle.mainFocus.length === 0) {
+        alert('请至少选择一个小周期主目标。');
+        return;
+      }
+      if (!appState.microCycle.style) {
+        alert('请为本次小周期选择一个整体训练风格。');
+        return;
+      }
+
+      try {
+        // 此处可改为调用你自己的后端 GPT API
+        // 先用示例规则生成，方便本地测试
+        appState.plan = generate15DayPlan(appState);
+        renderPlanOverview();
+        goToStep(3);
+
+        // 真正接 GPT 后端时：
+        /*
+        const res = await fetch('http://localhost:3000/api/generate-plan', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            profile: appState.profile,
+            tests: appState.tests,
+            environment: appState.environment,
+            macroGoal: appState.macroGoal,
+            microCycle: appState.microCycle
+          })
+        });
+        if (!res.ok) throw new Error('后端错误：' + res.status);
+        const data = await res.json();
+        if (!data.days || !Array.isArray(data.days)) throw new Error('返回 days 格式错误');
+        appState.plan = data.days;
+        renderPlanOverview();
+        goToStep(3);
+        */
+      } catch (err) {
+        console.error(err);
+        alert('生成训练计划失败，请稍后重试或检查后端服务。');
+      }
+    }
+
+    // ===== 以下为示例规则版生成与展示（与前版本一致，可按需保留/删除）=====
+
+    function generate15DayPlan(state) {
+      const plan = [];
+      const mainFocus = state.microCycle.mainFocus;
+      const style = state.microCycle.style;
+      const duration = state.environment.durationPerSession || 90;
+      const baseIntensity = style === 'conservative' ? 5 : style === 'standard' ? 6 : 7;
+
+      for (let day = 1; day <= 15; day++) {
+        const dayObj = {
+          dayIndex: day,
+          sessionType: '',
+          mainGoal: '',
+          expectedDuration: duration,
+          intensitySuggestion: baseIntensity,
+          items: []
+        };
+
+        const mod = ((day - 1) % 5) + 1;
+        const focus = choosePrimaryFocus(mainFocus, mod);
+        let templateType = '';
+        if (focus === 'endurance') {
+          templateType = mod === 4 ? 'recovery' : 'endurance';
+        } else if (focus === 'power') {
+          templateType = mod === 3 ? 'recovery' : 'power';
+        } else if (focus === 'speed') {
+          templateType = mod === 4 ? 'recovery' : 'speed';
+        } else if (focus === 'strength') {
+          templateType = mod === 4 ? 'recovery' : 'strength';
+        } else if (focus === 'recovery') {
+          templateType = 'recovery';
+        } else {
+          templateType = mod === 4 ? 'recovery' : 'general';
+        }
+
+        const template = buildSessionTemplate(templateType, state);
+        dayObj.sessionType = template.typeLabel;
+        dayObj.mainGoal = template.goal;
+        dayObj.items = template.items;
+        dayObj.intensitySuggestion = template.intensity || baseIntensity;
+
+        plan.push(dayObj);
+      }
+      return plan;
+    }
+
+    function choosePrimaryFocus(mainFocus, mod) {
+      if (mainFocus.length === 1) return mainFocus[0];
+      if (mainFocus.length >= 2) {
+        return mod <= 3 ? mainFocus[0] : mainFocus[1];
+      }
+      return 'general';
+    }
+
+    function buildSessionTemplate(type, state) {
+      const hasEquipment = state.environment.equipment !== 'bodyweight';
+      const items = [];
+
+      items.push({
+        order: 1,
+        name: '动态热身与关节活动',
+        sets: 1,
+        reps_or_time: '8–10 分钟',
+        rest: '-',
+        cues: '从慢到快、由小到大，包含慢跑、踝/髋/肩环绕、动态拉伸。',
+        purpose: '提高体温与关节活动度，为后续训练做好准备，降低损伤风险。'
+      });
+
+      if (type === 'endurance') {
+        items.push({
+          order: 2,
+          name: '节奏跑（800m / 1000m）',
+          sets: 3,
+          reps_or_time: '每组 3–5 分钟，中等偏上速度',
+          rest: '2–3 分钟走/慢跑',
+          cues: '呼吸均匀、摆臂自然、步幅适中，保持可坚持的节奏感。',
+          purpose: '提升有氧耐力和配速控制能力，为 800m/1500m 考试打基础。'
+        });
+        items.push({
+          order: 3,
+          name: '间歇跑（100m–200m）',
+          sets: 6,
+          reps_or_time: '100–200m 次/组，中等偏快',
+          rest: '1–2 分钟',
+          cues: '起跑保持放松，后程注意节奏与呼吸，不要一开始就全力冲刺。',
+          purpose: '在不极度疲劳的前提下，提高心肺能力和耐力速度。'
+        });
+        items.push({
+          order: 4,
+          name: '核心与支撑训练',
+          sets: 3,
+          reps_or_time: '平板支撑 30–45s，侧支撑 20–30s/侧',
+          rest: '30–45 秒',
+          cues: '保持身体成一直线，避免塌腰或抬臀，颈部放松。',
+          purpose: '提高躯干稳定性，为跑步和其他动作提供“稳定平台”。'
+        });
+      } else if (type === 'power') {
+        items.push({
+          order: 2,
+          name: '助跑立定跳远 / 垂直跳',
+          sets: 4,
+          reps_or_time: '4–6 次/组',
+          rest: '2–3 分钟',
+          cues: '向后下“装弹”再快速伸髋伸膝，摆臂有力，注意落地屈膝缓冲。',
+          purpose: '提高下肢爆发力和伸展速度，间接提升立定跳远和垂直跳表现。'
+        });
+        items.push({
+          order: 3,
+          name: hasEquipment ? '负重深蹲' : '徒手深蹲 + 跳跃深蹲',
+          sets: 3,
+          reps_or_time: hasEquipment ? '6–8 次/组，中等负重' : '10–12 次徒手 + 6–8 次跳跃',
+          rest: '2–3 分钟',
+          cues: '膝盖朝向脚尖，重心偏后，胸部抬起，动作控制后再加速度。',
+          purpose: '增强下肢肌力与功率，为爆发跳跃和起跑提供基础。'
+        });
+        items.push({
+          order: 4,
+          name: '小步快速跨步/原地高抬腿',
+          sets: 3,
+          reps_or_time: '20–30 秒高频率',
+          rest: '1–2 分钟',
+          cues: '步频快但步幅小，脚轻快触地，保持身体直立、摆臂积极。',
+          purpose: '提升下肢神经激活度和步频，为短跑和起跳热身。'
+        });
+      } else if (type === 'speed') {
+        items.push({
+          order: 2,
+          name: '加速跑（10–30m）',
+          sets: 6,
+          reps_or_time: '10–30m 全力加速',
+          rest: '2–3 分钟完全恢复',
+          cues: '起跑时身体略前倾，步幅逐渐加大，保持放松快速摆臂。',
+          purpose: '提高起跑和前程加速能力，为 100m 表现打基础。'
+        });
+        items.push({
+          order: 3,
+          name: '技术跑（A-Skip/B-Skip 等）',
+          sets: 3,
+          reps_or_time: '20–30m 技术动作',
+          rest: '1–2 分钟',
+          cues: '注意膝抬起高度、脚踝弹性和髋部稳定，动作节奏清晰。',
+          purpose: '优化跑步技术，提升利用地面反作用力的效率。'
+        });
+        items.push({
+          order: 4,
+          name: '轻量力量训练（下肢为主）',
+          sets: 3,
+          reps_or_time: '如弓步蹲 10–12 次/腿',
+          rest: '1–2 分钟',
+          cues: '步幅适中，躯干保持直立，膝盖不超过脚尖太多，控制下蹲速度。',
+          purpose: '为速度训练提供一定力量支持，同时不过度干扰恢复。'
+        });
+      } else if (type === 'strength') {
+        items.push({
+          order: 2,
+          name: hasEquipment ? '深蹲/推举等复合力量动作' : '徒手深蹲 + 俯卧撑循环',
+          sets: 4,
+          reps_or_time: hasEquipment ? '6–10 次/组，中等偏重' : '每动作 10–15 次',
+          rest: '1.5–3 分钟',
+          cues: '动作全过程可控，避免借力摆动，注意脊柱中立和关节对齐。',
+          purpose: '提升大肌群基础力量，为爆发力和耐力打基础。'
+        });
+        items.push({
+          order: 3,
+          name: '核心稳定训练',
+          sets: 3,
+          reps_or_time: '平板支撑 30–45s + 侧支撑 + Bird-dog 各 10–12 次',
+          rest: '45–60 秒',
+          cues: '控制呼吸，避免塌腰和过度弓背，动作不求快但求稳。',
+          purpose: '提高躯干控制能力，保护腰背，在复杂动作中保持稳定。'
+        });
+        items.push({
+          order: 4,
+          name: '辅助拉伸与放松',
+          sets: 1,
+          reps_or_time: '8–10 分钟',
+          rest: '-',
+          cues: '重点拉伸下肢和训练中用到的肌肉群，动作温和持续。',
+          purpose: '减轻肌肉紧张，促进恢复，为下一次训练做准备。'
+        });
+      } else if (type === 'recovery') {
+        items.push({
+          order: 2,
+          name: '轻松低强度有氧',
+          sets: 1,
+          reps_or_time: '15–25 分钟慢跑/快走/骑车',
+          rest: '-',
+          cues: '保持可以轻松对话的强度，不追求速度和距离。',
+          purpose: '促进血液循环和恢复，减轻前几天训练带来的疲劳。'
+        });
+        items.push({
+          order: 3,
+          name: '全身动态拉伸 + 轻度静态拉伸',
+          sets: 1,
+          reps_or_time: '15–20 分钟',
+          rest: '-',
+          cues: '拉伸到“有牵拉感但不疼”的程度，每个动作保持 20–30 秒。',
+          purpose: '改善或维持关节活动度，降低僵硬感，预防伤病。'
+        });
+        items.push({
+          order: 4,
+          name: '呼吸 & 放松练习',
+          sets: 1,
+          reps_or_time: '5–10 分钟',
+          rest: '-',
+          cues: '做腹式呼吸，吸气 3–4 秒，呼气 4–6 秒，专注在呼吸节奏。',
+          purpose: '帮助身心放松，缓解压力，为后续训练周期做准备。'
+        });
+      } else {
+        items.push({
+          order: 2,
+          name: '基础体能循环训练',
+          sets: 3,
+          reps_or_time: '如深蹲+俯卧撑+仰卧起坐+跳绳，每动作 30–40 秒',
+          rest: '每组间休 2 分钟',
+          cues: '控制节奏，保证每个动作质量，避免完全力竭。',
+          purpose: '在有限时间内综合刺激力量、耐力和心肺功能。'
+        });
+        items.push({
+          order: 3,
+          name: '简单敏捷/变向练习',
+          sets: 3,
+          reps_or_time: '10–20 秒/次，如侧向步伐、8字跑等',
+          rest: '1–2 分钟',
+          cues: '动作幅度不必太大，重心略低，注意脚步轻快与方向转换。',
+          purpose: '提高身体协调性和敏捷性，为各类专项运动做准备。'
+        });
+        items.push({
+          order: 4,
+          name: '核心训练 + 拉伸',
+          sets: 2,
+          reps_or_time: '核心 8–12 次/动作 + 全身拉伸 8–10 分钟',
+          rest: '1 分钟',
+          cues: '核心动作保持稳定受控，拉伸动作缓慢进行，不要弹震拉伸。',
+          purpose: '巩固躯干稳定性，同时缓解肌肉紧张，提升适应能力。'
+        });
+      }
+
+      const typeLabelMap = {
+        endurance: '有氧耐力训练日',
+        power: '爆发力 / 下肢功率训练日',
+        speed: '速度 / 短跑技术日',
+        strength: '基础力量训练日',
+        recovery: '恢复与调节日',
+        general: '综合体能训练日'
+      };
+
+      return {
+        typeLabel: typeLabelMap[type] || '综合体能训练日',
+        goal: getGoalText(type),
+        intensity: type === 'recovery' ? 4 : undefined,
+        items
+      };
+    }
+
+    function getGoalText(type) {
+      switch (type) {
+        case 'endurance':
+          return '提高有氧耐力与配速控制能力，为中长跑项目打基础。';
+        case 'power':
+          return '提升下肢爆发力和功率，改善立定跳远/垂直跳等项目表现。';
+        case 'speed':
+          return '侧重起跑与加速能力，在可控范围内提高短跑速度。';
+        case 'strength':
+          return '强化基础力量与肌力耐力，为后续专项训练提供支持。';
+        case 'recovery':
+          return '降低整体训练负荷，促进恢复，维持基本活动度。';
+        default:
+          return '综合提升体能与动作质量，为后续更专项的周期做准备。';
+      }
+    }
+
+    function renderPlanOverview() {
+      const container = document.getElementById('plan-days-container');
+      container.innerHTML = '';
+
+      if (!appState.plan || appState.plan.length === 0) {
+        container.innerHTML = '<div class="small">暂无计划，请返回上一步重新生成。</div>';
+        return;
+      }
+
+      const name = appState.profile.name || '受试者';
+      const mainFocus = appState.microCycle.mainFocus.join(', ');
+      const style = appState.microCycle.style;
+      const duration = appState.environment.durationPerSession || 90;
+      const styleLabel = style === 'conservative' ? '保守适应' :
+                         style === 'standard' ? '标准推进' : '进取挑战';
+
+      const summaryText = document.getElementById('plan-summary-text');
+      summaryText.textContent = `${name} 的本次 15 天小周期：主目标 [${mainFocus}]，风格 [${styleLabel}]，单次约 ${duration} 分钟。`;
+
+      appState.plan.forEach(day => {
+        const card = document.createElement('div');
+        card.className = 'plan-day-card';
+        card.onclick = () => renderDayDetail(day.dayIndex);
+
+        const left = document.createElement('div');
+        left.innerHTML = `<strong>Day ${day.dayIndex}</strong> <span class="badge">${day.sessionType}</span>
+                          <div class="small">${day.mainGoal}</div>`;
+
+        const right = document.createElement('div');
+        const pill = document.createElement('span');
+        pill.className = 'pill';
+        pill.textContent = `≈${day.expectedDuration} 分钟`;
+        const pill2 = document.createElement('span');
+        pill2.className = 'pill muted';
+        pill2.textContent = `建议强度 RPE ${day.intensitySuggestion}/10`;
+        right.appendChild(pill);
+        right.appendChild(pill2);
+
+        card.appendChild(left);
+        card.appendChild(right);
+        container.appendChild(card);
+      });
+
+      renderDayDetail(1);
+    }
+
+    function renderDayDetail(dayIndex) {
+      const day = appState.plan.find(d => d.dayIndex === dayIndex);
+      const container = document.getElementById('day-detail-container');
+      if (!day) {
+        container.innerHTML = '<div class="small">未找到该训练日的数据。</div>';
+        return;
+      }
+
+      let html = `
+        <div>
+          <div><strong>Day ${day.dayIndex}</strong> <span class="badge">${day.sessionType}</span></div>
+          <div class="small">今日目标：${day.mainGoal}</div>
+          <div class="small">预计训练时间：≈${day.expectedDuration} 分钟 | 建议主观强度：RPE ${day.intensitySuggestion}/10</div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>序号</th>
+              <th>训练项目</th>
+              <th>组数</th>
+              <th>次数 / 时间</th>
+              <th>休息</th>
+              <th>执行要点</th>
+              <th>目的 / 原因</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+
+      day.items.forEach(item => {
+        html += `
+          <tr>
+            <td>${item.order}</td>
+            <td>${item.name}</td>
+            <td>${item.sets}</td>
+            <td>${item.reps_or_time}</td>
+            <td>${item.rest}</td>
+            <td>${item.cues}</td>
+            <td>${item.purpose}</td>
+          </tr>
+        `;
+      });
+
+      html += `
+          </tbody>
+        </table>
+        <div class="feedback-row">
+          <div>
+            <label>今日完成情况</label>
+            <select id="feedback-completion">
+              <option value="">请选择</option>
+              <option value="full">完全完成</option>
+              <option value="partial">部分完成</option>
+              <option value="none">未完成</option>
+            </select>
+          </div>
+          <div>
+            <label>今日主观强度（sRPE）</label>
+            <input type="number" id="feedback-rpe" min="1" max="10" style="width:60px" />
+          </div>
+        </div>
+        <label>备注 / 不适情况（可选）</label>
+        <textarea id="feedback-notes" placeholder="例如：训练后大腿酸胀、膝盖轻微不适等。"></textarea>
+        <div class="btn-row">
+          <button class="secondary" onclick="saveDayFeedback(${day.dayIndex})">保存今日反馈（示例，无后端）</button>
+        </div>
+      `;
+
+      container.innerHTML = html;
+    }
+
+    function saveDayFeedback(dayIndex) {
+      const completion = document.getElementById('feedback-completion').value;
+      const rpe = parseInt(document.getElementById('feedback-rpe').value, 10) || null;
+      const notes = document.getElementById('feedback-notes').value.trim();
+
+      console.log('训练反馈（示例）：', {
+        dayIndex,
+        completion,
+        rpe,
+        notes
+      });
+
+      alert('示例：已在控制台打印今日反馈，后续可接入后端进行保存与负荷监控。');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initTagSelectors();
+    });
+  </script>
+</body>
+</html>
